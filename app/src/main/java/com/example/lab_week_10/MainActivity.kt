@@ -9,7 +9,7 @@ import com.example.lab_week_10.viewmodels.TotalViewModel
 
 class MainActivity : AppCompatActivity() {
 
-    // Buat instance ViewModel (lazy = dibuat hanya saat dibutuhkan)
+    // ViewModel tetap sama, tetapi sekarang isinya LiveData
     private val viewModel by lazy {
         ViewModelProvider(this)[TotalViewModel::class.java]
     }
@@ -18,26 +18,26 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Setup ViewModel & View
         prepareViewModel()
     }
 
-    // Update TextView untuk menampilkan total
+    // Memperbarui UI
     private fun updateText(total: Int) {
         findViewById<TextView>(R.id.text_total).text =
             getString(R.string.text_total, total)
     }
 
-    // Menghubungkan ViewModel ke UI
-    private fun prepareViewModel() {
-
-        // Set nilai awal pada UI dari ViewModel
-        updateText(viewModel.total)
-
-        // Ketika tombol ditekan → panggil ViewModel untuk increment total
+    // Observe LiveData + handle button click
+    private fun prepareViewModel(){
+        // Observe the LiveData object
+        viewModel.total.observe(this, {
+            // Whenever the value of the LiveData object changes
+            // the updateText() is called, with the new value as the parameter
+            updateText(it)
+        })
         findViewById<Button>(R.id.button_increment).setOnClickListener {
-            val newTotal = viewModel.incrementTotal()
-            updateText(newTotal)    // update UI-nya
+            viewModel.incrementTotal()
         }
     }
+
 }
